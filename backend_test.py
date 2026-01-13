@@ -390,9 +390,12 @@ class MoneyFlowTester:
                 
                 if response.status_code == 200:
                     data = response.json()
-                    self.test_borrow_lend.append(data["id"])
-                    self.log(f"✅ {record['type'].capitalize()} record created: {record['person_name']} - ₹{record['amount']}")
-                    success_count += 1
+                    if isinstance(data, dict) and "id" in data:
+                        self.test_borrow_lend.append(data["id"])
+                        self.log(f"✅ {record['type'].capitalize()} record created: {record['person_name']} - ₹{record['amount']}")
+                        success_count += 1
+                    else:
+                        self.log(f"❌ Invalid borrow/lend response format: {data}", "ERROR")
                 else:
                     self.log(f"❌ Borrow/lend creation failed: {response.status_code} - {response.text}", "ERROR")
                     
