@@ -351,6 +351,31 @@ const styles = StyleSheet.create({
   negativeAmount: {
     color: '#ef4444',
   },
+  khataCard: {
+    marginHorizontal: 20,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: '#1a1a2e',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.3)',
+    marginBottom: 16,
+  },
+  khataHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  khataTitle: {
+    color: '#f59e0b',
+    fontSize: 18,
+    fontWeight: '600',
+    flex: 1,
+  },
+  khataSubtitle: {
+    color: '#9ca3af',
+    fontSize: 13,
+    marginTop: 6,
+  },
   pressureCard: {
     marginHorizontal: 20,
     padding: 16,
