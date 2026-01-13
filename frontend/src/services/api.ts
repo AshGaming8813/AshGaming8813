@@ -242,4 +242,25 @@ export const api = {
     const response = await client.delete(`/loans/${loanId}`);
     return response.data;
   },
+
+  // Expense Targets (Budget)
+  setExpenseTarget: async (data: {
+    user_id: string;
+    bucket: string;
+    target_amount: number;
+    period?: string;
+  }) => {
+    const response = await client.post('/expense-targets', data);
+    return response.data;
+  },
+
+  getExpenseTargets: async (userId: string) => {
+    const response = await client.get(`/expense-targets/${userId}`);
+    return response.data;
+  },
+
+  deleteExpenseTarget: async (userId: string, bucket: string) => {
+    const response = await client.delete(`/expense-targets/${userId}/${bucket}`);
+    return response.data;
+  },
 };
