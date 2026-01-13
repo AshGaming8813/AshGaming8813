@@ -788,6 +788,106 @@ async def settle_borrow_lend(record_id: str):
     await db.borrow_lend.update_one({"id": record_id}, {"$set": {"settled": True}})
     return {"message": "Settled successfully"}
 
+# ==================== KHATA (LEDGER) ROUTES ====================
+
+def calculate_interest(principal: float, rate: float, start_date: datetime) -> dict:
+    """Calculate simple interest and total amount"""
+    days_elapsed = (datetime.utcnow() - start_date).days
+    years = days_elapsed / 365
+    interest = principal * (rate / 100) * years
+    total = principal + interest
+    return {
+        "principal": principal,
+        "interest": round(interest, 2),
+        "total": round(total, 2),
+        "days_elapsed": days_elapsed,
+        "rate": rate
+    }
+
+@api_router.post("/khata")
+async def create_khata(data: KhataCreate):
+    """Create a new khata (ledger) entry with interest"""
+    khata = Khata(
+        user_id=data.user_id,
+        person_name=data.person_name,
+        principal_amount=data.principal_amount,
+        interest_rate=data.interest_rate,
+        type=data.type,
+        description=data.description or "",
+        start_date=data.start_date or datetime.utcnow()
+    )
+    await db.khata.insert_one(khata.dict())
+    return khata.dict()
+
+@api_router.get("/khata/{user_id}")
+async def get_khata(user_id: str):
+    """Get all khata entries with calculated interest"""
+    records = await db.khata.find({
+        "user_id": user_id,
+        "settled": False
+    }).to_list(100)
+    
+    total_given = 0
+    total_taken = 0
+    total_given_with_interest = 0
+    total_taken_with_interest = 0
+    
+    entries = []
+    for r in records:
+        interest_calc = calculate_interest(
+            r["principal_amount"],
+            r["interest_rate"],
+            r["start_date"]
+        )
+        
+        entry = {
+            "id": r["id"],
+            "person_name": r["person_name"],
+            "principal": r["principal_amount"],
+            "interest_rate": r["interest_rate"],
+            "type": r["type"],
+            "description": r.get("description", ""),
+            "start_date": r["start_date"],
+            "days_elapsed": interest_calc["days_elapsed"],
+            "interest_earned": interest_calc["interest"],
+            "total_amount": interest_calc["total"]
+        }
+        entries.append(entry)
+        
+        if r["type"] == "given":
+            total_given += r["principal_amount"]
+            total_given_with_interest += interest_calc["total"]
+        else:
+            total_taken += r["principal_amount"]
+            total_taken_with_interest += interest_calc["total"]
+    
+    return {
+        "entries": entries,
+        "summary": {
+            "total_given": total_given,
+            "total_given_with_interest": round(total_given_with_interest, 2),
+            "total_taken": total_taken,
+            "total_taken_with_interest": round(total_taken_with_interest, 2),
+            "net_position": round(total_given_with_interest - total_taken_with_interest, 2)
+        },
+        "message_given": f"Diya hua: ₹{total_given_with_interest:.0f} (with interest)",
+        "message_taken": f"Liya hua: ₹{total_taken_with_interest:.0f} (with interest)"
+    }
+
+@api_router.put("/khata/{khata_id}/settle")
+async def settle_khata(khata_id: str):
+    """Mark a khata entry as settled"""
+    await db.khata.update_one({"id": khata_id}, {"$set": {"settled": True}})
+    return {"message": "Khata settled successfully"}
+
+@api_router.delete("/khata/{khata_id}")
+async def delete_khata(khata_id: str):
+    """Delete a khata entry"""
+    result = await db.khata.delete_one({"id": khata_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Khata entry not found")
+    return {"message": "Khata entry deleted"}
+
 # Money Reset
 @api_router.post("/reset/{user_id}")
 async def money_reset(user_id: str, reset_type: str = "month"):
