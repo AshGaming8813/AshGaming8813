@@ -76,6 +76,12 @@ export default function HomeScreen() {
   if (user?.one_number_mode) {
     return (
       <SafeAreaView style={styles.container}>
+        <TouchableOpacity
+          style={styles.oneNumberSettings}
+          onPress={() => router.push('/settings')}
+        >
+          <Ionicons name="settings-outline" size={24} color="#9ca3af" />
+        </TouchableOpacity>
         <View style={styles.oneNumberContainer}>
           <Text style={styles.oneNumberLabel}>Money Left</Text>
           <Text style={[styles.oneNumberAmount, flow.money_left < 0 && styles.negativeAmount]}>
