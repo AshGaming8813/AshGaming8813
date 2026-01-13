@@ -1221,6 +1221,80 @@ async def delete_loan(loan_id: str):
     await db.loans.delete_one({"id": loan_id})
     return {"message": "Loan deleted"}
 
+# ==================== EXPENSE TARGETS (BUDGET) ROUTES ====================
+
+class ExpenseTargetCreate(BaseModel):
+    user_id: str
+    bucket: str  # khana, ghar, safar, zarurat, bachaav
+    target_amount: float
+    period: str = "month"  # day, week, month
+
+@api_router.post("/expense-targets")
+async def create_expense_target(data: ExpenseTargetCreate):
+    """Set spending target for a category"""
+    # Update or insert
+    await db.expense_targets.update_one(
+        {"user_id": data.user_id, "bucket": data.bucket},
+        {"$set": {
+            "user_id": data.user_id,
+            "bucket": data.bucket,
+            "target_amount": data.target_amount,
+            "period": data.period,
+            "updated_at": datetime.utcnow()
+        }},
+        upsert=True
+    )
+    return {"message": f"Target set for {data.bucket}"}
+
+@api_router.get("/expense-targets/{user_id}")
+async def get_expense_targets(user_id: str):
+    """Get all expense targets with current spending"""
+    targets = await db.expense_targets.find({"user_id": user_id}).to_list(20)
+    
+    # Get current spending per bucket
+    transactions = await get_user_transactions(user_id, 30)
+    out_transactions = [t for t in transactions if t["type"] == "out"]
+    
+    bucket_spending = {}
+    for t in out_transactions:
+        bucket = t.get("bucket", "zarurat")
+        bucket_spending[bucket] = bucket_spending.get(bucket, 0) + t["amount"]
+    
+    result = []
+    for t in targets:
+        bucket = t.get("bucket")
+        spent = bucket_spending.get(bucket, 0)
+        target = t.get("target_amount", 0)
+        
+        result.append({
+            "bucket": bucket,
+            "bucket_name": BUCKET_NAMES.get(bucket, bucket),
+            "target": target,
+            "spent": spent,
+            "remaining": max(0, target - spent),
+            "percentage": (spent / target * 100) if target > 0 else 0,
+            "over_budget": spent > target
+        })
+    
+    total_target = sum(t.get("target_amount", 0) for t in targets)
+    total_spent = sum(bucket_spending.values())
+    
+    return {
+        "targets": result,
+        "summary": {
+            "total_target": total_target,
+            "total_spent": total_spent,
+            "remaining": max(0, total_target - total_spent),
+            "over_budget": total_spent > total_target if total_target > 0 else False
+        }
+    }
+
+@api_router.delete("/expense-targets/{user_id}/{bucket}")
+async def delete_expense_target(user_id: str, bucket: str):
+    """Delete an expense target"""
+    await db.expense_targets.delete_one({"user_id": user_id, "bucket": bucket})
+    return {"message": "Target deleted"}
+
 # Money Reset
 @api_router.post("/reset/{user_id}")
 async def money_reset(user_id: str, reset_type: str = "month"):
