@@ -171,6 +171,33 @@ export default function HomeScreen() {
           <Text style={styles.khataSubtitle}>Track loans with interest calculator</Text>
         </TouchableOpacity>
 
+        {/* Feature Cards Grid */}
+        <View style={styles.featureGrid}>
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/split-expense')}>
+            <Ionicons name="people" size={24} color="#6366f1" />
+            <Text style={styles.featureTitle}>Split</Text>
+            <Text style={styles.featureSubtitle}>Share expenses</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/shared-wallet')}>
+            <Ionicons name="wallet" size={24} color="#8b5cf6" />
+            <Text style={styles.featureTitle}>Wallet</Text>
+            <Text style={styles.featureSubtitle}>Pool money</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/goals')}>
+            <Ionicons name="flag" size={24} color="#10b981" />
+            <Text style={styles.featureTitle}>Goals</Text>
+            <Text style={styles.featureSubtitle}>Save target</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/loans')}>
+            <Ionicons name="business" size={24} color="#ef4444" />
+            <Text style={styles.featureTitle}>Loans</Text>
+            <Text style={styles.featureSubtitle}>EMI tracker</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Pressure Meter */}
         {intelligence && (
           <View style={styles.pressureCard}>
