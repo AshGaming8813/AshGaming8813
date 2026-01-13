@@ -169,6 +169,27 @@ export default function Settings() {
           </View>
         </View>
 
+        {/* Language */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Language / भाषा</Text>
+          <View style={styles.card}>
+            <View style={styles.languageRow}>
+              <TouchableOpacity
+                style={[styles.languageButton, language === 'en' && styles.languageButtonActive]}
+                onPress={() => handleLanguageChange('en')}
+              >
+                <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>English</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.languageButton, language === 'hi' && styles.languageButtonActive]}
+                onPress={() => handleLanguageChange('hi')}
+              >
+                <Text style={[styles.languageText, language === 'hi' && styles.languageTextActive]}>हिंदी</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
         {/* Money Reset */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Money Reset</Text>
