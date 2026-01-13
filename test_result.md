@@ -101,3 +101,232 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Build Money Flow app - a money awareness and control system with features like Money Flow tracking (In/Out/Left), Money Buckets (Khana/Ghar/Safar/Zarurat/Bachaav), Money Intelligence features (Leak Detector, Speed, Pressure, Weather, Temperature, Direction, Control Score, etc.), Borrow/Lend tracking, AI-powered monthly story generation, and PIN-based authentication."
+
+backend:
+  - task: "User Registration API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "POST /api/users/register - Creates user with PIN hash, returns user details"
+
+  - task: "User Login API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "POST /api/users/login - Validates user_id and PIN, returns user details"
+
+  - task: "Transaction CRUD API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "POST /api/transactions, GET /api/transactions/{user_id}, DELETE /api/transactions/{id}"
+
+  - task: "Money Flow API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "GET /api/flow/{user_id}?period=day|week|month - Returns money_in, money_out, money_left"
+
+  - task: "Money Buckets API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "GET /api/buckets/{user_id} - Returns spending per bucket with percentages"
+
+  - task: "Money Intelligence API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "GET /api/intelligence/{user_id} - Returns all 20 intelligence features"
+
+  - task: "Borrow/Lend API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "POST/GET /api/borrow-lend, PUT /api/borrow-lend/{id}/settle"
+
+  - task: "AI Story Generation API"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "GET /api/story/{user_id} - Uses Emergent LLM key for AI story, has fallback template"
+
+  - task: "Money Reset API"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "POST /api/reset/{user_id}?reset_type=day|week|month"
+
+frontend:
+  - task: "Welcome/Auth Screens"
+    implemented: true
+    working: true
+    file: "app/(auth)/"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Welcome, Register, Login screens working - verified with screenshots"
+
+  - task: "Home Screen with Money Flow"
+    implemented: true
+    working: true
+    file: "app/(tabs)/home.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Shows Money In/Out/Left, Pressure Meter, Weather/Temp/Direction, Daily Truth, Control Score"
+
+  - task: "Add Transaction Screen"
+    implemented: true
+    working: true
+    file: "app/add-transaction.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Type selector, amount input, bucket selection, value type, Money Pause feature for waste"
+
+  - task: "Money Buckets Screen"
+    implemented: true
+    working: true
+    file: "app/(tabs)/buckets.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Shows bucket spending with drain visualization and legend"
+
+  - task: "Insights Screen"
+    implemented: true
+    working: true
+    file: "app/(tabs)/insights.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Shows all intelligence features, AI story generation button, Borrow/Lend summary"
+
+  - task: "History Screen"
+    implemented: true
+    working: true
+    file: "app/(tabs)/history.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Lists transactions with delete on long press"
+
+  - task: "Settings Screen"
+    implemented: true
+    working: true
+    file: "app/settings.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "User info, monthly income, one-number mode toggle, money reset options, logout"
+
+  - task: "Borrow/Lend Screen"
+    implemented: true
+    working: true
+    file: "app/borrow-lend.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Add/view borrow/lend records, settle functionality"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "User Registration API"
+    - "User Login API"
+    - "Transaction CRUD API"
+    - "Money Flow API"
+    - "Money Intelligence API"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Money Flow MVP implemented. Backend has all APIs working (verified via curl). Frontend has all screens implemented and verified via screenshots. Please test the backend APIs thoroughly - especially intelligence calculations and AI story generation."
