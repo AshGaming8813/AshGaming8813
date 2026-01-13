@@ -485,4 +485,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  oneNumberSettings: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    padding: 8,
+  },
 });
