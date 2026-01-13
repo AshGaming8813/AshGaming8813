@@ -161,38 +161,52 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* Khata Card */}
-        <TouchableOpacity style={styles.khataCard} onPress={() => router.push('/khata')}>
-          <View style={styles.khataHeader}>
-            <Ionicons name="book" size={24} color="#f59e0b" />
-            <Text style={styles.khataTitle}>Khata</Text>
-            <Ionicons name="chevron-forward" size={20} color="#6b7280" />
-          </View>
-          <Text style={styles.khataSubtitle}>Track loans with interest calculator</Text>
-        </TouchableOpacity>
-
         {/* Feature Cards Grid */}
         <View style={styles.featureGrid}>
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/khata')}>
+            <View style={[styles.featureIconBg, { backgroundColor: '#f59e0b20' }]}>
+              <Ionicons name="book" size={22} color="#f59e0b" />
+            </View>
+            <Text style={styles.featureTitle}>Khata</Text>
+            <Text style={styles.featureSubtitle}>Interest ledger</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/expense-targets')}>
+            <View style={[styles.featureIconBg, { backgroundColor: '#06b6d420' }]}>
+              <Ionicons name="pie-chart" size={22} color="#06b6d4" />
+            </View>
+            <Text style={styles.featureTitle}>Budget</Text>
+            <Text style={styles.featureSubtitle}>Set limits</Text>
+          </TouchableOpacity>
+          
           <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/split-expense')}>
-            <Ionicons name="people" size={24} color="#6366f1" />
+            <View style={[styles.featureIconBg, { backgroundColor: '#6366f120' }]}>
+              <Ionicons name="people" size={22} color="#6366f1" />
+            </View>
             <Text style={styles.featureTitle}>Split</Text>
-            <Text style={styles.featureSubtitle}>Share expenses</Text>
+            <Text style={styles.featureSubtitle}>Share bills</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/shared-wallet')}>
-            <Ionicons name="wallet" size={24} color="#8b5cf6" />
+            <View style={[styles.featureIconBg, { backgroundColor: '#8b5cf620' }]}>
+              <Ionicons name="wallet" size={22} color="#8b5cf6" />
+            </View>
             <Text style={styles.featureTitle}>Wallet</Text>
             <Text style={styles.featureSubtitle}>Pool money</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/goals')}>
-            <Ionicons name="flag" size={24} color="#10b981" />
+            <View style={[styles.featureIconBg, { backgroundColor: '#10b98120' }]}>
+              <Ionicons name="flag" size={22} color="#10b981" />
+            </View>
             <Text style={styles.featureTitle}>Goals</Text>
             <Text style={styles.featureSubtitle}>Save target</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.featureCard} onPress={() => router.push('/loans')}>
-            <Ionicons name="business" size={24} color="#ef4444" />
+            <View style={[styles.featureIconBg, { backgroundColor: '#ef444420' }]}>
+              <Ionicons name="business" size={22} color="#ef4444" />
+            </View>
             <Text style={styles.featureTitle}>Loans</Text>
             <Text style={styles.featureSubtitle}>EMI tracker</Text>
           </TouchableOpacity>
