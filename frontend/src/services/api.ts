@@ -133,4 +133,113 @@ export const api = {
     const response = await client.delete(`/khata/${khataId}`);
     return response.data;
   },
+
+  // Split Expense
+  createSplitExpense: async (data: {
+    user_id: string;
+    title: string;
+    total_amount: number;
+    participants: Array<{ name: string; phone?: string; amount: number; paid?: boolean; is_me?: boolean }>;
+    description?: string;
+  }) => {
+    const response = await client.post('/split-expense', data);
+    return response.data;
+  },
+
+  getSplitExpenses: async (userId: string) => {
+    const response = await client.get(`/split-expense/${userId}`);
+    return response.data;
+  },
+
+  settleSplitExpense: async (expenseId: string) => {
+    const response = await client.put(`/split-expense/${expenseId}/settle`);
+    return response.data;
+  },
+
+  markParticipantPaid: async (expenseId: string, participantName: string) => {
+    const response = await client.put(`/split-expense/${expenseId}/participant/${participantName}`);
+    return response.data;
+  },
+
+  // Shared Wallet
+  createSharedWallet: async (data: {
+    user_id: string;
+    name: string;
+    members: Array<{ name: string; phone?: string; contribution?: number }>;
+    target_amount?: number;
+  }) => {
+    const response = await client.post('/shared-wallet', data);
+    return response.data;
+  },
+
+  getSharedWallets: async (userId: string) => {
+    const response = await client.get(`/shared-wallet/${userId}`);
+    return response.data;
+  },
+
+  contributeToWallet: async (walletId: string, memberName: string, amount: number) => {
+    const response = await client.put(`/shared-wallet/${walletId}/contribute?member_name=${memberName}&amount=${amount}`);
+    return response.data;
+  },
+
+  deleteSharedWallet: async (walletId: string) => {
+    const response = await client.delete(`/shared-wallet/${walletId}`);
+    return response.data;
+  },
+
+  // Goals
+  createGoal: async (data: {
+    user_id: string;
+    name: string;
+    target_amount: number;
+    deadline?: string;
+    description?: string;
+  }) => {
+    const response = await client.post('/goals', data);
+    return response.data;
+  },
+
+  getGoals: async (userId: string) => {
+    const response = await client.get(`/goals/${userId}`);
+    return response.data;
+  },
+
+  addToGoal: async (goalId: string, amount: number) => {
+    const response = await client.put(`/goals/${goalId}/add?amount=${amount}`);
+    return response.data;
+  },
+
+  deleteGoal: async (goalId: string) => {
+    const response = await client.delete(`/goals/${goalId}`);
+    return response.data;
+  },
+
+  // Loans
+  createLoan: async (data: {
+    user_id: string;
+    lender_name: string;
+    principal_amount: number;
+    interest_rate: number;
+    tenure_months: number;
+    emi_amount?: number;
+    description?: string;
+  }) => {
+    const response = await client.post('/loans', data);
+    return response.data;
+  },
+
+  getLoans: async (userId: string) => {
+    const response = await client.get(`/loans/${userId}`);
+    return response.data;
+  },
+
+  payLoanEmi: async (loanId: string) => {
+    const response = await client.put(`/loans/${loanId}/pay-emi`);
+    return response.data;
+  },
+
+  deleteLoan: async (loanId: string) => {
+    const response = await client.delete(`/loans/${loanId}`);
+    return response.data;
+  },
 };
