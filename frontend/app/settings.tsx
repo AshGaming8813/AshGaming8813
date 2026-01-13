@@ -355,6 +355,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+  languageRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  languageButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 8,
+    backgroundColor: '#0a0a0f',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#374151',
+  },
+  languageButtonActive: {
+    backgroundColor: '#6366f1',
+    borderColor: '#6366f1',
+  },
+  languageText: {
+    color: '#9ca3af',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  languageTextActive: {
+    color: '#ffffff',
+  },
   resetButton: {
     flexDirection: 'row',
     alignItems: 'center',
