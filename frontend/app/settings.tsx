@@ -21,6 +21,7 @@ export default function Settings() {
   const { user, updateUser, logout } = useAuth();
   const [oneNumberMode, setOneNumberMode] = useState(user?.one_number_mode || false);
   const [monthlyIncome, setMonthlyIncome] = useState(user?.monthly_income?.toString() || '');
+  const [language, setLanguage] = useState(user?.language || 'en');
 
   const handleToggleOneNumber = async (value: boolean) => {
     setOneNumberMode(value);
@@ -29,6 +30,17 @@ export default function Settings() {
     } catch (error) {
       setOneNumberMode(!value);
       Alert.alert('Error', 'Failed to update setting');
+    }
+  };
+
+  const handleLanguageChange = async (lang: string) => {
+    setLanguage(lang);
+    try {
+      await updateUser({ language: lang });
+      Alert.alert('Success', lang === 'hi' ? 'भाषा हिंदी में बदल गई' : 'Language changed to English');
+    } catch (error) {
+      setLanguage(language === 'en' ? 'hi' : 'en');
+      Alert.alert('Error', 'Failed to update language');
     }
   };
 
