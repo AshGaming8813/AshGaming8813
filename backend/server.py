@@ -118,6 +118,28 @@ class BorrowLend(BaseModel):
     settled: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
+# Khata (Ledger) Model with Interest Calculator
+class KhataCreate(BaseModel):
+    user_id: str
+    person_name: str
+    principal_amount: float
+    interest_rate: float  # Annual interest rate percentage
+    type: str  # "given" (you gave) or "taken" (you took)
+    description: Optional[str] = ""
+    start_date: Optional[datetime] = None
+
+class Khata(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    person_name: str
+    principal_amount: float
+    interest_rate: float  # Annual percentage
+    type: str  # "given" or "taken"
+    description: str = ""
+    start_date: datetime = Field(default_factory=datetime.utcnow)
+    settled: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 # Analytics Response Models
 class MoneyFlowResponse(BaseModel):
     money_in: float
