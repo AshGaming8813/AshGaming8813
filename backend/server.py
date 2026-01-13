@@ -966,6 +966,261 @@ async def delete_khata(khata_id: str):
         raise HTTPException(status_code=404, detail="Khata entry not found")
     return {"message": "Khata entry deleted"}
 
+# ==================== SPLIT EXPENSE ROUTES ====================
+
+@api_router.post("/split-expense")
+async def create_split_expense(data: SplitExpenseCreate):
+    """Create a split expense with participants"""
+    split = SplitExpense(
+        user_id=data.user_id,
+        title=data.title,
+        total_amount=data.total_amount,
+        participants=data.participants,
+        description=data.description or ""
+    )
+    await db.split_expenses.insert_one(split.dict())
+    return split.dict()
+
+@api_router.get("/split-expense/{user_id}")
+async def get_split_expenses(user_id: str):
+    """Get all split expenses for a user"""
+    records = await db.split_expenses.find({
+        "user_id": user_id,
+        "settled": False
+    }).to_list(100)
+    
+    total_to_collect = 0
+    total_to_pay = 0
+    
+    for r in records:
+        for p in r.get("participants", []):
+            if not p.get("paid", False):
+                if p.get("is_me", False):
+                    total_to_pay += p.get("amount", 0)
+                else:
+                    total_to_collect += p.get("amount", 0)
+    
+    return {
+        "expenses": records,
+        "to_collect": total_to_collect,
+        "to_pay": total_to_pay
+    }
+
+@api_router.put("/split-expense/{expense_id}/settle")
+async def settle_split_expense(expense_id: str):
+    """Mark a split expense as settled"""
+    await db.split_expenses.update_one({"id": expense_id}, {"$set": {"settled": True}})
+    return {"message": "Split expense settled"}
+
+@api_router.put("/split-expense/{expense_id}/participant/{participant_name}")
+async def mark_participant_paid(expense_id: str, participant_name: str):
+    """Mark a participant as paid"""
+    expense = await db.split_expenses.find_one({"id": expense_id})
+    if not expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    
+    participants = expense.get("participants", [])
+    for p in participants:
+        if p.get("name") == participant_name:
+            p["paid"] = True
+    
+    await db.split_expenses.update_one(
+        {"id": expense_id}, 
+        {"$set": {"participants": participants}}
+    )
+    return {"message": f"{participant_name} marked as paid"}
+
+# ==================== SHARED WALLET ROUTES ====================
+
+@api_router.post("/shared-wallet")
+async def create_shared_wallet(data: SharedWalletCreate):
+    """Create a shared wallet"""
+    wallet = SharedWallet(
+        user_id=data.user_id,
+        name=data.name,
+        members=data.members,
+        target_amount=data.target_amount or 0
+    )
+    await db.shared_wallets.insert_one(wallet.dict())
+    return wallet.dict()
+
+@api_router.get("/shared-wallet/{user_id}")
+async def get_shared_wallets(user_id: str):
+    """Get all shared wallets for a user"""
+    wallets = await db.shared_wallets.find({"user_id": user_id}).to_list(100)
+    return {"wallets": wallets}
+
+@api_router.put("/shared-wallet/{wallet_id}/contribute")
+async def contribute_to_wallet(wallet_id: str, member_name: str, amount: float):
+    """Add contribution to shared wallet"""
+    wallet = await db.shared_wallets.find_one({"id": wallet_id})
+    if not wallet:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+    
+    members = wallet.get("members", [])
+    for m in members:
+        if m.get("name") == member_name:
+            m["contribution"] = m.get("contribution", 0) + amount
+    
+    new_total = sum(m.get("contribution", 0) for m in members)
+    
+    await db.shared_wallets.update_one(
+        {"id": wallet_id},
+        {"$set": {"members": members, "current_amount": new_total}}
+    )
+    return {"message": f"₹{amount} added by {member_name}", "new_total": new_total}
+
+@api_router.delete("/shared-wallet/{wallet_id}")
+async def delete_shared_wallet(wallet_id: str):
+    """Delete a shared wallet"""
+    await db.shared_wallets.delete_one({"id": wallet_id})
+    return {"message": "Wallet deleted"}
+
+# ==================== GOALS ROUTES ====================
+
+@api_router.post("/goals")
+async def create_goal(data: GoalCreate):
+    """Create a savings goal"""
+    goal = Goal(
+        user_id=data.user_id,
+        name=data.name,
+        target_amount=data.target_amount,
+        deadline=data.deadline,
+        description=data.description or ""
+    )
+    await db.goals.insert_one(goal.dict())
+    return goal.dict()
+
+@api_router.get("/goals/{user_id}")
+async def get_goals(user_id: str):
+    """Get all goals for a user"""
+    goals = await db.goals.find({
+        "user_id": user_id,
+        "completed": False
+    }).to_list(100)
+    
+    for g in goals:
+        g["progress"] = (g.get("current_amount", 0) / g.get("target_amount", 1)) * 100
+        if g.get("deadline"):
+            days_left = (g["deadline"] - datetime.utcnow()).days
+            g["days_left"] = max(0, days_left)
+    
+    return {"goals": goals}
+
+@api_router.put("/goals/{goal_id}/add")
+async def add_to_goal(goal_id: str, amount: float):
+    """Add money to a goal"""
+    goal = await db.goals.find_one({"id": goal_id})
+    if not goal:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    new_amount = goal.get("current_amount", 0) + amount
+    completed = new_amount >= goal.get("target_amount", 0)
+    
+    await db.goals.update_one(
+        {"id": goal_id},
+        {"$set": {"current_amount": new_amount, "completed": completed}}
+    )
+    
+    return {
+        "message": f"₹{amount} added to goal",
+        "current_amount": new_amount,
+        "completed": completed
+    }
+
+@api_router.delete("/goals/{goal_id}")
+async def delete_goal(goal_id: str):
+    """Delete a goal"""
+    await db.goals.delete_one({"id": goal_id})
+    return {"message": "Goal deleted"}
+
+# ==================== LOAN DETAILS ROUTES ====================
+
+def calculate_emi(principal: float, rate: float, tenure_months: int) -> float:
+    """Calculate EMI using standard formula"""
+    if rate == 0:
+        return principal / tenure_months
+    monthly_rate = rate / 12 / 100
+    emi = principal * monthly_rate * ((1 + monthly_rate) ** tenure_months) / (((1 + monthly_rate) ** tenure_months) - 1)
+    return round(emi, 2)
+
+@api_router.post("/loans")
+async def create_loan(data: LoanCreate):
+    """Create a loan entry"""
+    emi = data.emi_amount or calculate_emi(data.principal_amount, data.interest_rate, data.tenure_months)
+    
+    loan = Loan(
+        user_id=data.user_id,
+        lender_name=data.lender_name,
+        principal_amount=data.principal_amount,
+        interest_rate=data.interest_rate,
+        tenure_months=data.tenure_months,
+        start_date=data.start_date or datetime.utcnow(),
+        emi_amount=emi,
+        description=data.description or ""
+    )
+    await db.loans.insert_one(loan.dict())
+    return loan.dict()
+
+@api_router.get("/loans/{user_id}")
+async def get_loans(user_id: str):
+    """Get all loans for a user"""
+    loans = await db.loans.find({
+        "user_id": user_id,
+        "completed": False
+    }).to_list(100)
+    
+    total_principal = 0
+    total_emi = 0
+    
+    for l in loans:
+        total_principal += l.get("principal_amount", 0)
+        total_emi += l.get("emi_amount", 0)
+        
+        # Calculate remaining
+        remaining_emis = l.get("tenure_months", 0) - l.get("paid_emis", 0)
+        l["remaining_emis"] = remaining_emis
+        l["remaining_amount"] = remaining_emis * l.get("emi_amount", 0)
+        l["total_payable"] = l.get("emi_amount", 0) * l.get("tenure_months", 0)
+        l["total_interest"] = l["total_payable"] - l.get("principal_amount", 0)
+    
+    return {
+        "loans": loans,
+        "summary": {
+            "total_principal": total_principal,
+            "monthly_emi": total_emi,
+            "active_loans": len(loans)
+        }
+    }
+
+@api_router.put("/loans/{loan_id}/pay-emi")
+async def pay_loan_emi(loan_id: str):
+    """Mark an EMI as paid"""
+    loan = await db.loans.find_one({"id": loan_id})
+    if not loan:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    
+    paid_emis = loan.get("paid_emis", 0) + 1
+    completed = paid_emis >= loan.get("tenure_months", 0)
+    
+    await db.loans.update_one(
+        {"id": loan_id},
+        {"$set": {"paid_emis": paid_emis, "completed": completed}}
+    )
+    
+    return {
+        "message": "EMI paid",
+        "paid_emis": paid_emis,
+        "remaining_emis": loan.get("tenure_months", 0) - paid_emis,
+        "completed": completed
+    }
+
+@api_router.delete("/loans/{loan_id}")
+async def delete_loan(loan_id: str):
+    """Delete a loan"""
+    await db.loans.delete_one({"id": loan_id})
+    return {"message": "Loan deleted"}
+
 # Money Reset
 @api_router.post("/reset/{user_id}")
 async def money_reset(user_id: str, reset_type: str = "month"):
