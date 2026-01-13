@@ -105,4 +105,32 @@ export const api = {
     const response = await client.get(`/story/${userId}`);
     return response.data;
   },
+
+  // Khata (Ledger with Interest)
+  createKhata: async (data: {
+    user_id: string;
+    person_name: string;
+    principal_amount: number;
+    interest_rate: number;
+    type: 'given' | 'taken';
+    description?: string;
+  }) => {
+    const response = await client.post('/khata', data);
+    return response.data;
+  },
+
+  getKhata: async (userId: string) => {
+    const response = await client.get(`/khata/${userId}`);
+    return response.data;
+  },
+
+  settleKhata: async (khataId: string) => {
+    const response = await client.put(`/khata/${khataId}/settle`);
+    return response.data;
+  },
+
+  deleteKhata: async (khataId: string) => {
+    const response = await client.delete(`/khata/${khataId}`);
+    return response.data;
+  },
 };
