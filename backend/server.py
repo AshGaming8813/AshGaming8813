@@ -746,12 +746,18 @@ async def get_borrow_lend(user_id: str):
     to_receive = sum(r["amount"] for r in records if r["type"] == "lend")
     to_pay = sum(r["amount"] for r in records if r["type"] == "borrow")
     
+    # Convert records to remove MongoDB ObjectId
+    clean_records = []
+    for r in records:
+        clean_record = {k: v for k, v in r.items() if k != "_id"}
+        clean_records.append(clean_record)
+    
     return {
         "to_receive": to_receive,
         "to_receive_message": f"Tumhara paisa: ₹{to_receive:.0f}",
         "to_pay": to_pay,
         "to_pay_message": f"Unka paisa: ₹{to_pay:.0f}",
-        "records": records
+        "records": clean_records
     }
 
 @api_router.put("/borrow-lend/{record_id}/settle")
