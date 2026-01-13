@@ -140,6 +140,84 @@ class Khata(BaseModel):
     settled: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
+# Split Expense Model
+class SplitExpenseCreate(BaseModel):
+    user_id: str
+    title: str
+    total_amount: float
+    participants: List[dict]  # [{name, phone, amount, paid}]
+    description: Optional[str] = ""
+
+class SplitExpense(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str
+    total_amount: float
+    participants: List[dict]
+    description: str = ""
+    settled: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Shared Wallet Model
+class SharedWalletCreate(BaseModel):
+    user_id: str
+    name: str
+    members: List[dict]  # [{name, phone, contribution}]
+    target_amount: Optional[float] = 0
+
+class SharedWallet(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    members: List[dict]
+    target_amount: float = 0
+    current_amount: float = 0
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Goal Model
+class GoalCreate(BaseModel):
+    user_id: str
+    name: str
+    target_amount: float
+    deadline: Optional[datetime] = None
+    description: Optional[str] = ""
+
+class Goal(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    target_amount: float
+    current_amount: float = 0
+    deadline: Optional[datetime] = None
+    description: str = ""
+    completed: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Loan Details Model
+class LoanCreate(BaseModel):
+    user_id: str
+    lender_name: str
+    principal_amount: float
+    interest_rate: float
+    tenure_months: int
+    start_date: Optional[datetime] = None
+    emi_amount: Optional[float] = None
+    description: Optional[str] = ""
+
+class Loan(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    lender_name: str
+    principal_amount: float
+    interest_rate: float
+    tenure_months: int
+    start_date: datetime = Field(default_factory=datetime.utcnow)
+    emi_amount: float = 0
+    paid_emis: int = 0
+    description: str = ""
+    completed: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
 # Analytics Response Models
 class MoneyFlowResponse(BaseModel):
     money_in: float
