@@ -406,6 +406,31 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 6,
   },
+  featureGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 20,
+    gap: 12,
+    marginBottom: 16,
+  },
+  featureCard: {
+    width: '47%',
+    backgroundColor: '#1a1a2e',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+  },
+  featureTitle: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 8,
+  },
+  featureSubtitle: {
+    color: '#6b7280',
+    fontSize: 11,
+    marginTop: 2,
+  },
   pressureCard: {
     marginHorizontal: 20,
     padding: 16,
