@@ -158,6 +158,16 @@ export default function HomeScreen() {
           </Text>
         </View>
 
+        {/* Khata Card */}
+        <TouchableOpacity style={styles.khataCard} onPress={() => router.push('/khata')}>
+          <View style={styles.khataHeader}>
+            <Ionicons name="book" size={24} color="#f59e0b" />
+            <Text style={styles.khataTitle}>Khata</Text>
+            <Ionicons name="chevron-forward" size={20} color="#6b7280" />
+          </View>
+          <Text style={styles.khataSubtitle}>Track loans with interest calculator</Text>
+        </TouchableOpacity>
+
         {/* Pressure Meter */}
         {intelligence && (
           <View style={styles.pressureCard}>
