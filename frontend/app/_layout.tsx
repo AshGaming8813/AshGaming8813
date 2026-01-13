@@ -20,6 +20,10 @@ export default function RootLayout() {
         <Stack.Screen name="add-transaction" options={{ presentation: 'modal' }} />
         <Stack.Screen name="borrow-lend" options={{ presentation: 'modal' }} />
         <Stack.Screen name="khata" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="split-expense" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="shared-wallet" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="goals" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="loans" options={{ presentation: 'modal' }} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="money-pause" options={{ presentation: 'modal' }} />
       </Stack>
